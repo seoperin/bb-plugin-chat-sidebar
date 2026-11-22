@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.13
+
+- A custom folder about several projects or sections gets a "New chat in…"
+  submenu in its right-click menu with every project of its rule in every
+  section of its rule. Projects and sections bb no longer has are skipped; a
+  folder about one project keeps its single "New chat in" item.
+
 ## 0.2.12
 
 - Add a thin separator at the bottom of the chat list. Keep it with the list

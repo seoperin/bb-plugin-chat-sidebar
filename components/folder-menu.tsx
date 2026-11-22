@@ -9,16 +9,20 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { Icon } from "@/components/ui/icon";
+import { swatch } from "@/lib/colors";
 import type { EntryKind } from "@/lib/folders";
 import type { MessageKey } from "@/lib/i18n";
-import { composeTarget, unreadIdsIn, type Chat, type Folder } from "@/lib/model";
+import { composeTarget, unreadIdsIn, type Chat, type Folder, type StartOption } from "@/lib/model";
 import { useT } from "./chat-context";
 import { useFolderImages } from "./folder-images";
 import { useFolders } from "./folders-context";
-import { ProjectColorSubmenu } from "./project-colors";
+import { ProjectColorSubmenu, useProjectColors } from "./project-colors";
 
 const BUILT_IN: Partial<Record<EntryKind, MessageKey>> = {
   all: "folder.all",
@@ -59,6 +63,52 @@ function useMarkFolderRead(rows: readonly Chat[]) {
   };
 }
 
+/** "New chat in…" with every project and section a folder's rule names. */
+function StartOptionsSubmenu({ options }: { options: readonly StartOption[] }) {
+  const t = useT();
+  const navigate = useBbNavigate();
+  const { colorOf } = useProjectColors();
+  return (
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>
+        <Icon name="MessageSquarePlus" />
+        {t("newChat.pick")}
+      </ContextMenuSubTrigger>
+      <ContextMenuSubContent className="min-w-44 max-w-72">
+        {options.map(({ project, section }) => (
+          <ContextMenuItem
+            key={`${project?.id ?? ""}:${section?.id ?? ""}`}
+            onSelect={() =>
+              navigate.toCompose({
+                ...composeTarget({
+                  ...(project !== null ? { projectId: project.id } : {}),
+                  ...(section !== null ? { sectionId: section.id } : {}),
+                }),
+                focusPrompt: true,
+              })
+            }
+          >
+            {project !== null ? (
+              <span
+                aria-hidden="true"
+                className="size-3 shrink-0 rounded-full"
+                style={{ background: swatch(colorOf(project.id, project.id)) }}
+              />
+            ) : (
+              <Icon name="Folder" />
+            )}
+            <span className="truncate">
+              {[project === null ? null : project.isPersonal ? t("folder.personal") : project.name, section?.name ?? null]
+                .filter((part) => part !== null)
+                .join(" · ")}
+            </span>
+          </ContextMenuItem>
+        ))}
+      </ContextMenuSubContent>
+    </ContextMenuSub>
+  );
+}
+
 /** Right-click menu of a folder: read everything, start a chat, colour a project, edit. */
 export function FolderMenu({ folder, rows, children }: { folder: Folder; rows: readonly Chat[]; children: ReactNode }) {
   const t = useT();
@@ -71,6 +121,8 @@ export function FolderMenu({ folder, rows, children }: { folder: Folder; rows: r
   const projectId = folder.id.startsWith("project:") ? folder.id.slice("project:".length) : null;
   // A custom folder about one project (or section) starts its chats there, like "+".
   const startIn = folder.kind === "custom" ? folder.startIn : null;
+  // A custom folder about several projects (or sections) lets you pick one.
+  const startOptions = folder.kind === "custom" ? folder.startOptions : [];
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
@@ -85,7 +137,9 @@ export function FolderMenu({ folder, rows, children }: { folder: Folder; rows: r
             {t("folder.newChat")}
           </ContextMenuItem>
         ) : null}
-        {startIn !== null ? (
+        {startOptions.length > 1 ? (
+          <StartOptionsSubmenu options={startOptions} />
+        ) : startIn !== null ? (
           <ContextMenuItem onSelect={() => navigate.toCompose({ ...composeTarget(startIn), focusPrompt: true })}>
             <Icon name="MessageSquarePlus" />
             {t("newChat.in", { name: label(folder) })}

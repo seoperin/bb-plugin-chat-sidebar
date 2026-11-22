@@ -52,6 +52,35 @@ export interface Folder {
   matches: (row: Chat) => boolean;
   /** Where "+" starts a chat from this folder; null opens bb's New thread as is. */
   startIn: { projectId?: string; sectionId?: string } | null;
+  /**
+   * Where a custom folder's menu offers to start a chat: every project of its
+   * rule in every section of its rule. More than one makes a submenu.
+   */
+  startOptions: StartOption[];
+}
+
+/** A project, a section or both that a new chat can start in. */
+export interface StartOption {
+  project: PluginSidebarProject | null;
+  section: PluginSidebarSection | null;
+}
+
+/**
+ * Every combination of the rule's projects and sections that bb still knows,
+ * in the rule's order. A rule that names neither offers nothing.
+ */
+export function startOptionsOf(
+  rule: Pick<FolderRule, "projects" | "sections">,
+  projects: readonly PluginSidebarProject[],
+  sections: readonly PluginSidebarSection[],
+): StartOption[] {
+  const known = <T extends { id: string }>(ids: readonly string[], items: readonly T[]): (T | null)[] => {
+    const found = ids.flatMap((id) => items.filter((item) => item.id === id));
+    return found.length > 0 ? found : [null];
+  };
+  return known(rule.projects, projects)
+    .flatMap((project) => known(rule.sections, sections).map((section) => ({ project, section })))
+    .filter((option) => option.project !== null || option.section !== null);
 }
 
 /**
@@ -293,6 +322,7 @@ export function buildFolders(
     base: Pick<Folder, "id" | "entryId" | "kind" | "name" | "icon" | "color" | "linkedProjectId"> & {
       personal?: boolean;
       startIn?: Folder["startIn"];
+      startOptions?: StartOption[];
     },
     matches: (row: Chat) => boolean,
   ) => {
@@ -301,6 +331,7 @@ export function buildFolders(
     folders.push({
       personal: false,
       startIn: null,
+      startOptions: [],
       ...base,
       badge: base.kind === "attention" ? loud.length : loud.filter((row) => row.unread).length,
       lane: mostUrgentLane(loud),
@@ -333,6 +364,7 @@ export function buildFolders(
           badge: 0,
           lane: null,
           startIn: null,
+          startOptions: [],
           matches: (row) => row.thread.isArchived,
         });
         break;
@@ -373,7 +405,10 @@ export function buildFolders(
                 ...(rule.sections.length === 1 ? { sectionId: rule.sections[0] } : {}),
               }
             : null;
-        add({ ...common, id: `custom:${entry.id}`, startIn }, (row) => matchesRule(row, rule, now));
+        add(
+          { ...common, id: `custom:${entry.id}`, startIn, startOptions: startOptionsOf(rule, projects, sections) },
+          (row) => matchesRule(row, rule, now),
+        );
         break;
       }
     }

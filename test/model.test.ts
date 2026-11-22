@@ -9,7 +9,9 @@ import {
   matchesQuery,
   matchesRule,
   pinNeighbors,
+  startOptionsOf,
   unreadIdsIn,
+  type StartOption,
 } from "../lib/model";
 import { customEntry, defaultLayout, emptyRule, normalizeLayout, TEMPLATES, type FolderLayout } from "../lib/folders";
 import { NOW, project, thread } from "./fixtures";
@@ -143,8 +145,30 @@ describe("folders", () => {
       "archive",
     ]);
     expect(folders[1]).toMatchObject({ name: "Mine", icon: "Star", startIn: { projectId: "proj_a" } });
+    expect(folders[1]!.startOptions.map(optionIds)).toEqual([["proj_a", null]]);
+  });
+
+  it("offers every project and section a folder's rule names, skipping the ones bb no longer has", () => {
+    const options = (rule: { projects?: string[]; sections?: string[] }) =>
+      startOptionsOf({ projects: [], sections: [], ...rule }, projects, sections).map(optionIds);
+    expect(options({ projects: ["proj_b", "proj_gone", "proj_a"] })).toEqual([
+      ["proj_b", null],
+      ["proj_a", null],
+    ]);
+    expect(options({ projects: ["proj_a", "proj_b"], sections: ["sec_1"] })).toEqual([
+      ["proj_a", "sec_1"],
+      ["proj_b", "sec_1"],
+    ]);
+    expect(options({ sections: ["sec_1", "sec_empty"] })).toEqual([
+      [null, "sec_1"],
+      [null, "sec_empty"],
+    ]);
+    expect(options({})).toEqual([]);
+    expect(options({ projects: ["proj_gone"] })).toEqual([]);
   });
 });
+
+const optionIds = (option: StartOption) => [option.project?.id ?? null, option.section?.id ?? null];
 
 describe("folder layout", () => {
   it("derives the old strip from the settings, so nothing changes until the user edits", () => {
