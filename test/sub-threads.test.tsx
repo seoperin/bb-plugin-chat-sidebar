@@ -52,7 +52,7 @@ async function render(activeThreadId: string | null = null) {
   if (registration === undefined) throw new Error("thread list is not registered");
   return renderSlot(
     registration,
-    { activeThreadId, activeProjectId: null, isCompactViewport: false, onNavigate: vi.fn(), searchQuery: "" },
+    { activeThreadId, activeProjectId: null, isCompactViewport: false, onNavigate: vi.fn(), experimental_scrollElement: document.createElement("div") },
     {
       sidebarThreads: { status: "ready", threads, projects: [project("proj_a", "Alpha")], sections: [] },
       settings: { language: "English", expandChildren: true },

@@ -38,6 +38,7 @@ export function thread(id: string, overrides: Partial<PluginSidebarThread> = {})
     updatedAt: NOW - 3_600_000,
     lastReadAt: null,
     latestAttentionAt: 0,
+    experimental_statusChangedAt: 0,
     ...overrides,
   };
 }

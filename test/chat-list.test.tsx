@@ -42,7 +42,7 @@ async function render(
   const onNavigate = vi.fn();
   const view = renderSlot(
     registration,
-    { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate, searchQuery: "" },
+    { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate, experimental_scrollElement: document.createElement("div") },
     {
       sidebarThreads: { status: "ready", threads: options.threads ?? threads, projects, sections: [] },
       settings,
@@ -322,7 +322,7 @@ describe("chat list", () => {
     const strip = (isCompactViewport: boolean, phoneFolderLayout?: string) => {
       const view = renderSlot(
         loaded.threadLists[0]!,
-        { activeThreadId: null, activeProjectId: null, isCompactViewport, onNavigate: vi.fn(), searchQuery: "" },
+        { activeThreadId: null, activeProjectId: null, isCompactViewport, onNavigate: vi.fn(), experimental_scrollElement: document.createElement("div") },
         {
           sidebarThreads: { status: "ready", threads, projects, sections: [] },
           settings: { folderLayout: "Rail on the left", ...(phoneFolderLayout ? { phoneFolderLayout } : {}) },

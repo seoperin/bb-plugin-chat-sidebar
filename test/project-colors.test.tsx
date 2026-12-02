@@ -40,7 +40,7 @@ async function render(rpc: { colors_get: () => unknown }, realtimeConnectionStat
   if (registration === undefined) throw new Error("thread list is not registered");
   return renderSlot(
     registration,
-    { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, searchQuery: "" },
+    { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, experimental_scrollElement: document.createElement("div") },
     {
       sidebarThreads: { status: "ready", threads, projects, sections: [] },
       rpc: rpc as never,

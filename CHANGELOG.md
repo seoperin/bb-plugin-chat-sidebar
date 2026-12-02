@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.14
+
+- Build and type-check against plugin SDK 0.6.216 (bb 0.51). Thread menus
+  keep handing bb the thread fields older hosts read; bb 0.51 reads only the
+  id and resolves the rest itself. No change in behavior.
+
 ## 0.2.13
 
 - A custom folder about several projects or sections gets a "New chat in…"

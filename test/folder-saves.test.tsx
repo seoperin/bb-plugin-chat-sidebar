@@ -47,7 +47,7 @@ describe("folder saves", () => {
     const registration = loaded.threadLists[0]!;
     renderSlot(
       registration,
-      { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, searchQuery: "" },
+      { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, experimental_scrollElement: document.createElement("div") },
       {
         sidebarThreads: {
           status: "ready",
@@ -86,7 +86,7 @@ describe("folder saves", () => {
     const loaded = await loadPluginApp(app);
     renderSlot(
       loaded.threadLists[0]!,
-      { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, searchQuery: "" },
+      { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, experimental_scrollElement: document.createElement("div") },
       {
         sidebarThreads: {
           status: "ready",

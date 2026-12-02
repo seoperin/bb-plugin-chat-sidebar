@@ -142,7 +142,7 @@ describe("project model defaults", () => {
   it("does not apply pending defaults after leaving the composer or unmounting", async () => {
     const pending = deferred();
     const view = await render(() => pending.promise);
-    await view.behavior.setComposerScope({ kind: "thread", threadId: "thr_a" });
+    await view.behavior.setComposerScope({ kind: "thread", threadId: "thr_a", projectId: "proj_a", environmentId: null });
     await act(async () => pending.resolve(alpha));
     expect(view.inspection.composer.selections).toEqual([]);
     view.lifecycle.unmount();
@@ -158,7 +158,7 @@ describe("project model defaults", () => {
 
   it("does not request defaults for existing threads or an unresolved project", async () => {
     const load = vi.fn(async () => alpha);
-    await render(load, { scope: { kind: "thread", threadId: "thr_a" } });
+    await render(load, { scope: { kind: "thread", threadId: "thr_a", projectId: "proj_a", environmentId: null } });
     await render(load, { scope: { kind: "new-thread", projectId: null } });
     expect(load).not.toHaveBeenCalled();
   });

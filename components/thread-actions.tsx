@@ -34,8 +34,17 @@ import { matchesRule, type Chat } from "@/lib/model";
 import { PALETTE, swatch, type ColorId } from "@/lib/colors";
 import type { Lane } from "@/lib/status";
 
-/** The fields bb's own actions read, from a sidebar thread. */
-export function toActionTarget(thread: PluginSidebarThread): PluginThreadActionTarget {
+/**
+ * The thread as bb's action menus and `experimental_useThreadActions` take it.
+ * bb 0.51 reads only `id` and resolves the rest itself; bb 0.46–0.50 read these
+ * fields from the object, and the sidebar thread has no environment setup or
+ * machine state, so the environment carries just its id and path.
+ */
+export type ActionThread = Omit<PluginThreadActionTarget, "environment"> & {
+  environment: { id: string; path: string | null } | null;
+};
+
+export function toActionTarget(thread: PluginSidebarThread): ActionThread {
   return {
     id: thread.id,
     projectId: thread.projectId,
@@ -45,6 +54,7 @@ export function toActionTarget(thread: PluginSidebarThread): PluginThreadActionT
     pinnedAt: thread.pinnedAt,
     sectionId: thread.sectionId,
     isUnread: thread.isUnread,
+    isHidden: thread.isHidden,
     status: thread.status,
     environment:
       thread.environment?.id == null ? null : { id: thread.environment.id, path: thread.environment.path },

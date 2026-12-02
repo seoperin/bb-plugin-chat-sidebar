@@ -34,7 +34,9 @@ function item(data: Parameters<typeof moveToSectionAction.item>[0]["data"], thre
     data,
     sdk: { threads: { update } } as never,
     navigate: {} as never,
-    experimental_panel: {} as never,
+    panel: {} as never,
+    composer: null,
+    threadRequests: {} as never,
   });
   return { action, update };
 }

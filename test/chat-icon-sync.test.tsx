@@ -54,7 +54,7 @@ async function mount(
   const loaded = await loadPluginApp(app);
   const view = renderSlot(
     loaded.threadLists[0]!,
-    { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, searchQuery: "" },
+    { activeThreadId: null, activeProjectId: null, isCompactViewport: false, onNavigate: () => {}, experimental_scrollElement: document.createElement("div") },
     {
       settings: { language: "English", avatar: options.enabled === false ? "Project letter" : "Icon from the title" },
       realtimeConnectionState: options.connection ?? "connected",
