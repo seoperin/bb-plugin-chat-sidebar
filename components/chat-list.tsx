@@ -375,7 +375,7 @@ function ChatListView({ activeThreadId, isCompactViewport, onNavigate }: PluginT
 
   return (
     <MutedRefreshProvider value={refreshMuted}>
-      <ProjectColorsProvider projects={projectsInUse}>
+      <ProjectColorsProvider projects={projectsInUse} threads={threads}>
         <FolderImagesProvider>
         <div className="flex min-h-full shrink-0 flex-col">
         <div
